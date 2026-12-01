@@ -1,0 +1,231 @@
+<ul class="nav nav-tabs mb-4">
+  <li class="nav-item">
+    <a class="nav-link <%= (activeTab === 'products' || activeTab === 'main') ? 'active' : '' %>"
+       href="/dashboard?tab=products"><i class="fas fa-bread-slice me-1"></i> Produtos</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link <%= activeTab === 'users' ? 'active' : '' %>"
+       href="/dashboard?tab=users"><i class="fas fa-users me-1"></i> Usuarios</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link <%= activeTab === 'statistics' ? 'active' : '' %>"
+       href="/dashboard?tab=statistics"><i class="fas fa-chart-bar me-1"></i> Estatisticas</a>
+  </li>
+</ul>
+
+<%# Aba: Produtos (?tab=products) %>
+<% if (activeTab === 'products' || activeTab === 'main') { %>
+  <div class="row g-3 mb-4">
+    <div class="col-lg-4">
+      <div class="card shadow-sm">
+        <div class="card-header fw-semibold"><i class="fas fa-plus me-1"></i> Novo Produto</div>
+        <div class="card-body">
+          <form method="POST" action="/products">
+            <div class="mb-3">
+              <label class="form-label">Nome</label>
+              <input name="product_name" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Preco (R$)</label>
+              <input type="number" step="0.01" min="0.01" name="product_price" class="form-control" required>
+            </div>
+            <button class="btn btn-warning text-white w-100">Adicionar</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-8">
+      <form method="GET" action="/dashboard" class="d-flex mb-3">
+        <input type="hidden" name="tab" value="products">
+        <input name="search" class="form-control me-2" placeholder="Buscar produto..."
+               value="<%= query.search || '' %>">
+        <button class="btn btn-outline-secondary"><i class="fas fa-search"></i></button>
+      </form>
+      <div class="card shadow-sm">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light text-uppercase small">
+              <tr><th>ID</th><th>Nome</th><th>Preco</th><th class="text-end">Acoes</th></tr>
+            </thead>
+            <tbody>
+              <% products.forEach(function(p) { %>
+                <tr>
+                  <td><%= p.id %></td>
+                  <td><%= p.name %></td>
+                  <td><%= formatMoney(p.price) %></td>
+                  <td class="text-end">
+                    <button class="btn btn-outline-primary btn-sm" data-bs-toggle="collapse"
+                            data-bs-target="#edit<%= p.id %>"><i class="fas fa-edit"></i></button>
+                    <form method="POST" action="/products/delete" class="d-inline"
+                          onsubmit="return confirm('Excluir este produto?')">
+                      <input type="hidden" name="product_id" value="<%= p.id %>">
+                      <button class="btn btn-outline-danger btn-sm"><i class="fas fa-trash"></i></button>
+                    </form>
+                  </td>
+                </tr>
+                <tr class="collapse" id="edit<%= p.id %>">
+                  <td colspan="4">
+                    <form method="POST" action="/products/update" class="d-flex gap-2">
+                      <input type="hidden" name="product_id" value="<%= p.id %>">
+                      <input name="product_name" class="form-control form-control-sm" value="<%= p.name %>" required>
+                      <input type="number" step="0.01" min="0.01" name="product_price"
+                             class="form-control form-control-sm" value="<%= p.price %>" required>
+                      <button class="btn btn-primary btn-sm">Salvar</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+<% } %>
+
+<%# Aba: Usuarios (?tab=users) %>
+<% if (activeTab === 'users') { %>
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="card shadow-sm">
+        <div class="card-header fw-semibold">Resumo</div>
+        <div class="list-group list-group-flush small">
+          <div class="list-group-item d-flex justify-content-between">
+            <span>Total de usuarios</span><strong><%= userStats.total %></strong>
+          </div>
+          <div class="list-group-item d-flex justify-content-between">
+            <span>Vendedores</span><strong><%= userStats.salesperson %></strong>
+          </div>
+          <div class="list-group-item d-flex justify-content-between">
+            <span>Logistica</span><strong><%= userStats.logistics %></strong>
+          </div>
+          <div class="list-group-item d-flex justify-content-between">
+            <span>Administradores</span><strong><%= userStats.admin %></strong>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-8">
+      <form method="GET" action="/dashboard" class="d-flex mb-3">
+        <input type="hidden" name="tab" value="users">
+        <input name="user_search" class="form-control me-2" placeholder="Buscar usuario..."
+               value="<%= query.user_search || '' %>">
+        <button class="btn btn-outline-secondary"><i class="fas fa-search"></i></button>
+      </form>
+      <div class="card shadow-sm">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light text-uppercase small">
+              <tr><th>Nome</th><th>E-mail</th><th>Papel</th><th class="text-end">Acoes</th></tr>
+            </thead>
+            <tbody>
+              <% users.forEach(function(u) { %>
+                <tr>
+                  <td class="fw-medium"><%= u.name %></td>
+                  <td><%= u.email %></td>
+                  <td><span class="badge text-bg-light"><%= ROLE_LABELS[u.role] %></span></td>
+                  <td class="text-end">
+                    <button class="btn btn-outline-primary btn-sm" data-bs-toggle="collapse"
+                            data-bs-target="#editUser<%= u.id %>"><i class="fas fa-edit"></i></button>
+                    <% if (u.id !== user.id) { %>
+                      <form method="POST" action="/users/delete" class="d-inline"
+                            onsubmit="return confirm('Excluir este usuario?')">
+                        <input type="hidden" name="user_id" value="<%= u.id %>">
+                        <button class="btn btn-outline-danger btn-sm"><i class="fas fa-trash"></i></button>
+                      </form>
+                    <% } %>
+                  </td>
+                </tr>
+                <tr class="collapse" id="editUser<%= u.id %>">
+                  <td colspan="4">
+                    <form method="POST" action="/users/update" class="row g-2">
+                      <input type="hidden" name="user_id" value="<%= u.id %>">
+                      <div class="col-md-3">
+                        <input name="user_name" class="form-control form-control-sm" value="<%= u.name %>" required>
+                      </div>
+                      <div class="col-md-3">
+                        <input name="user_email" type="email" class="form-control form-control-sm"
+                               value="<%= u.email %>" required>
+                      </div>
+                      <div class="col-md-2">
+                        <select name="user_role" class="form-select form-select-sm">
+                          <% ['salesperson', 'logistics', 'admin'].forEach(function(r) { %>
+                            <option value="<%= r %>" <%= u.role === r ? 'selected' : '' %>>
+                              <%= ROLE_LABELS[r] %>
+                            </option>
+                          <% }) %>
+                        </select>
+                      </div>
+                      <div class="col-md-2">
+                        <input name="user_password" type="password" class="form-control form-control-sm"
+                               placeholder="Nova senha (opcional)">
+                      </div>
+                      <div class="col-md-2 d-grid">
+                        <button class="btn btn-primary btn-sm">Salvar</button>
+                      </div>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+<% } %>
+
+<%# Aba: Estatisticas (?tab=statistics) %>
+<% if (activeTab === 'statistics') { %>
+  <h2 class="h4 fw-bold mb-3">Estatisticas de Produtos</h2>
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="card shadow-sm text-center p-3">
+        <div class="text-muted small">Total de produtos</div>
+        <div class="h3 fw-bold mb-0"><%= productStats.total %></div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card shadow-sm text-center p-3">
+        <div class="text-muted small">Preco medio</div>
+        <div class="h3 fw-bold mb-0"><%= formatMoney(productStats.average) %></div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card shadow-sm text-center p-3">
+        <div class="text-muted small">Preco maximo</div>
+        <div class="h3 fw-bold mb-0"><%= formatMoney(productStats.max) %></div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card shadow-sm text-center p-3">
+        <div class="text-muted small">Preco minimo</div>
+        <div class="h3 fw-bold mb-0"><%= formatMoney(productStats.min) %></div>
+      </div>
+    </div>
+  </div>
+  <div class="card shadow-sm">
+    <div class="card-header fw-semibold">Distribuicao de precos</div>
+    <div class="card-body">
+      <% const buckets = [
+        { label: 'Ate R$ 20,00', value: productStats.upto20 },
+        { label: 'R$ 20,01 a R$ 30,00', value: productStats['20to30'] },
+        { label: 'R$ 30,01 a R$ 40,00', value: productStats['30to40'] },
+        { label: 'Acima de R$ 40,00', value: productStats.above40 },
+      ]; %>
+      <% const maxBucket = Math.max(...buckets.map(b => b.value), 1); %>
+      <% buckets.forEach(function(b) { %>
+        <div class="mb-3">
+          <div class="d-flex justify-content-between small mb-1">
+            <span><%= b.label %></span><strong><%= b.value %></strong>
+          </div>
+          <div class="progress" style="height: 1.25rem;">
+            <div class="progress-bar bg-warning" style="width: <%= (b.value / maxBucket * 100).toFixed(1) %>%">
+              <%= b.value %>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+<% } %>

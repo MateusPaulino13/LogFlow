@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><%- include('../partials/head') %></head>
+<body>
+  <%- include('../partials/header', { user }) %>
+  <main class="container py-4">
+    <% if (user.role === 'salesperson') { %>
+      <%- include('salesperson', { activeTab, orders, products, formatMoney, ORDER_STATUS_LABELS, ORDER_STATUS_BADGES }) %>
+    <% } else if (user.role === 'logistics') { %>
+      <%- include('logistics', { activeTab, pendingOrders, routes, orders, formatMoney,
+          ROUTE_STATUS_LABELS, ROUTE_STATUS_BADGES, ORDER_STATUS_LABELS, ORDER_STATUS_BADGES }) %>
+    <% } else { %>
+      <%- include('admin', { activeTab, products, productStats, users, userStats, query,
+          formatMoney, ROLE_LABELS }) %>
+    <% } %>
+  </main>
+  <%- include('../partials/footer', { query }) %>
+</body>
+</html>

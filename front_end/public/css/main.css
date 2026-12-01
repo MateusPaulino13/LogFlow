@@ -1,0 +1,8 @@
+body { font-family: 'Inter', system-ui, sans-serif; background: #f8fafc; }
+.brand-gradient { background: linear-gradient(135deg, #f59e0b, #f97316); }
+.toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; }
+.print-only { display: none; }
+@media print {
+  .print-only { display: block; }
+  .no-print { display: none !important; }
+}

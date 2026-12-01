@@ -1,0 +1,202 @@
+<ul class="nav nav-tabs mb-4">
+  <li class="nav-item">
+    <a class="nav-link <%= (activeTab === 'routes' || activeTab === 'main') ? 'active' : '' %>"
+       href="/dashboard?tab=routes"><i class="fas fa-route me-1"></i> Rotas</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link <%= activeTab === 'pending' ? 'active' : '' %>"
+       href="/dashboard?tab=pending"><i class="fas fa-clock me-1"></i> Pedidos Pendentes</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link <%= activeTab === 'allorders' ? 'active' : '' %>"
+       href="/dashboard?tab=allorders"><i class="fas fa-list me-1"></i> Todos os Pedidos</a>
+  </li>
+</ul>
+
+<%# Aba: Rotas (?tab=routes) %>
+<% if (activeTab === 'routes' || activeTab === 'main') { %>
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="card shadow-sm">
+        <div class="card-header fw-semibold"><i class="fas fa-plus me-1"></i> Nova Rota</div>
+        <div class="card-body">
+          <form method="POST" action="/routes">
+            <div class="mb-3">
+              <label class="form-label">Nome da Rota</label>
+              <input name="route_name" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Data</label>
+              <input type="date" name="route_date" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Motorista</label>
+              <input name="driver_name" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Placa do Veiculo</label>
+              <input name="vehicle_plate" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Pedidos Pendentes</label>
+              <% if (pendingOrders.length === 0) { %>
+                <p class="small text-muted mb-0">Nenhum pedido pendente disponivel.</p>
+              <% } %>
+              <% pendingOrders.forEach(function(o) { %>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="order_ids[]"
+                         value="<%= o.id %>" id="po<%= o.id %>">
+                  <label class="form-check-label small" for="po<%= o.id %>">
+                    <%= o.order_code %> - <%= o.customer_name %>
+                  </label>
+                </div>
+              <% }) %>
+            </div>
+            <button class="btn btn-primary w-100">Criar Rota</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-8">
+      <% if (routes.length === 0) { %>
+        <div class="alert alert-light border">Nenhuma rota cadastrada.</div>
+      <% } %>
+      <% routes.forEach(function(route) { %>
+        <div class="card shadow-sm mb-3" id="route-print-<%= route.id %>">
+          <div class="card-header d-flex justify-content-between align-items-center no-print">
+            <div>
+              <strong><%= route.route_code %></strong> - <%= route.name %>
+              <span class="badge rounded-pill ms-2 <%= ROUTE_STATUS_BADGES[route.status] %>">
+                <%= ROUTE_STATUS_LABELS[route.status] %>
+              </span>
+            </div>
+            <div class="d-flex gap-1">
+              <% ['planned', 'in_progress', 'completed'].forEach(function(st) { %>
+                <% if (route.status !== st) { %>
+                  <form method="POST" action="/routes/status" class="d-inline">
+                    <input type="hidden" name="route_id" value="<%= route.id %>">
+                    <input type="hidden" name="status" value="<%= st %>">
+                    <button class="btn btn-outline-secondary btn-sm">
+                      <%= ROUTE_STATUS_LABELS[st] %>
+                    </button>
+                  </form>
+                <% } %>
+              <% }) %>
+              <button class="btn btn-outline-dark btn-sm" onclick="printRoute(<%= route.id %>)">
+                <i class="fas fa-print"></i>
+              </button>
+              <form method="POST" action="/routes/delete" class="d-inline"
+                    onsubmit="return confirm('Excluir esta rota? Os pedidos voltarao a pendentes.')">
+                <input type="hidden" name="route_id" value="<%= route.id %>">
+                <button class="btn btn-outline-danger btn-sm"><i class="fas fa-trash"></i></button>
+              </form>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row small text-muted mb-3">
+              <div class="col"><i class="fas fa-calendar me-1"></i><%= route.date %></div>
+              <div class="col"><i class="fas fa-user me-1"></i><%= route.driver_name %></div>
+              <div class="col"><i class="fas fa-truck me-1"></i><%= route.vehicle_plate %></div>
+              <div class="col"><i class="fas fa-box me-1"></i><%= route.order_count %> pedido(s)</div>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-sm mb-0">
+                <thead class="table-light small">
+                  <tr><th>Pedido</th><th>Cliente</th><th>Endereco</th><th>Telefone</th><th class="text-end">Total</th></tr>
+                </thead>
+                <tbody>
+                  <% route.orders.forEach(function(o) { %>
+                    <tr>
+                      <td><%= o.order_code %></td>
+                      <td><%= o.customer_name %></td>
+                      <td><%= o.customer_address %></td>
+                      <td><%= o.customer_phone %></td>
+                      <td class="text-end"><%= formatMoney(o.total_amount) %></td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+<% } %>
+
+<%# Aba: Pedidos Pendentes (?tab=pending) %>
+<% if (activeTab === 'pending') { %>
+  <h2 class="h4 fw-bold mb-3">Pedidos Pendentes de Rota</h2>
+  <div class="card shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light text-uppercase small">
+          <tr><th>ID</th><th>Cliente</th><th>Data</th><th>Produtos</th><th>Total</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <% if (pendingOrders.length === 0) { %>
+            <tr><td colspan="6" class="text-center text-muted py-4">Nenhum pedido pendente</td></tr>
+          <% } %>
+          <% pendingOrders.forEach(function(order) { %>
+            <tr>
+              <td class="fw-medium"><%= order.order_code %></td>
+              <td>
+                <div class="fw-medium"><%= order.customer_name %></div>
+                <div class="small text-muted"><%= order.customer_phone %></div>
+              </td>
+              <td><%= order.date_placed %></td>
+              <td>
+                <% order.items.forEach(function(item) { %>
+                  <div class="small text-muted"><%= item.quantity %>x <%= item.product_name %></div>
+                <% }) %>
+              </td>
+              <td class="fw-medium"><%= formatMoney(order.total_amount) %></td>
+              <td>
+                <span class="badge rounded-pill <%= ORDER_STATUS_BADGES[order.status] %>">
+                  <%= ORDER_STATUS_LABELS[order.status] %>
+                </span>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% } %>
+
+<%# Aba: Todos os Pedidos (?tab=allorders) %>
+<% if (activeTab === 'allorders') { %>
+  <h2 class="h4 fw-bold mb-3">Todos os Pedidos</h2>
+  <div class="card shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light text-uppercase small">
+          <tr><th>ID</th><th>Cliente</th><th>Data</th><th>Produtos</th><th>Total</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <% orders.forEach(function(order) { %>
+            <tr>
+              <td class="fw-medium"><%= order.order_code %></td>
+              <td>
+                <div class="fw-medium"><%= order.customer_name %></div>
+                <div class="small text-muted"><%= order.customer_phone %></div>
+              </td>
+              <td><%= order.date_placed %></td>
+              <td>
+                <% order.items.forEach(function(item) { %>
+                  <div class="small text-muted"><%= item.quantity %>x <%= item.product_name %></div>
+                <% }) %>
+              </td>
+              <td class="fw-medium"><%= formatMoney(order.total_amount) %></td>
+              <td>
+                <span class="badge rounded-pill <%= ORDER_STATUS_BADGES[order.status] %>">
+                  <%= ORDER_STATUS_LABELS[order.status] %>
+                </span>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% } %>

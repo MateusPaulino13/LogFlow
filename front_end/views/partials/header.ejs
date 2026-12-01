@@ -1,0 +1,22 @@
+<header class="bg-white border-bottom shadow-sm">
+  <div class="container py-3 d-flex align-items-center justify-content-between">
+    <div class="d-flex align-items-center gap-3">
+      <div class="rounded d-flex align-items-center justify-content-center brand-gradient text-white"
+           style="width: 2.5rem; height: 2.5rem;">
+        <i class="fas <%= ROLE_ICONS[user.role] %>"></i>
+      </div>
+      <div>
+        <h1 class="h5 fw-bold mb-0">Padaria O Trigo</h1>
+        <p class="small text-muted mb-0">Painel de <%= ROLE_LABELS[user.role] %></p>
+      </div>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+      <span class="small text-muted d-none d-md-inline">
+        <i class="fas fa-user me-1"></i><%= user.name %>
+      </span>
+      <a href="/logout" class="btn btn-outline-secondary btn-sm">
+        <i class="fas fa-sign-out-alt me-1"></i>Sair
+      </a>
+    </div>
+  </div>
+</header>

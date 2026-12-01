@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><%- include('partials/head') %></head>
+<body class="min-vh-100 d-flex align-items-center justify-content-center p-4"
+      style="background: linear-gradient(to bottom right, #fffbeb, #ffedd5);">
+  <div class="w-100" style="max-width: 28rem;">
+    <div class="card border-0 shadow-lg">
+      <div class="card-body p-4">
+        <div class="text-center mb-4">
+          <div class="mx-auto rounded-circle d-flex align-items-center justify-content-center shadow brand-gradient text-white mb-3"
+               style="width: 5rem; height: 5rem;">
+            <i class="fas fa-bread-slice fa-2x"></i>
+          </div>
+          <h1 class="h3 fw-bold text-dark">LogFlow</h1>
+        </div>
+
+        <% if (error) { %>
+          <div class="alert alert-danger d-flex align-items-center gap-2 py-2">
+            <i class="fas fa-exclamation-circle"></i><small><%= error %></small>
+          </div>
+        <% } %>
+
+        <form method="POST" action="/" class="vstack gap-3">
+          <div>
+            <label for="email" class="form-label">E-mail</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-user text-muted"></i></span>
+              <input type="email" id="email" name="email" class="form-control"
+                     placeholder="exemplo@padaria.com" required>
+            </div>
+          </div>
+          <div>
+            <label for="password" class="form-label">Senha</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-lock text-muted"></i></span>
+              <input type="password" id="password" name="password" class="form-control"
+                     placeholder="••••••" required>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-warning text-white fw-semibold py-2">Entrar</button>
+        </form>
+
+        <div class="alert alert-warning small mt-4 mb-0">
+          <strong>Usuarios de teste:</strong><br>
+          <strong>Vendedores:</strong> joao@padaria.com, maria@padaria.com, carlos@padaria.com<br>
+          <strong>Senha:</strong> 123456<br>
+          <strong>Logistica:</strong> logistica@padaria.com<br>
+          <strong>Senha:</strong> admin123<br>
+          <strong>Administrador:</strong> admin@padaria.com<br>
+          <strong>Senha:</strong> admin123
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
