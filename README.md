@@ -1,7 +1,6 @@
-# LogFlow (Node.js) — Padaria O Trigo
+# LogFlow
 
-Migracao fiel do legado PHP (php-app) para Node.js/Express com arquitetura MVC rigorosa,
-MySQL intacto e front-end Bootstrap 5.
+Solução desenvolvida para otimizar e centralizar o controle de vendas, a gestão logística e o planejamento de rotas de entrega. Projetado a partir de uma demanda real do setor corporativo, o sistema tem como objetivo simplificar a rotina operacional e garantir eficiência na organização de grandes volumes de produtos, pedidos e fluxos de distribuição.
 
 ## Requisitos
 - Node.js >= 18
